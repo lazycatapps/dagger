@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dagger - CI/CD Pipeline Automation Tool</title>
+    <style>
+        :root {
+            --primary-color: #0066cc;
+            --secondary-color: #0052a3;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --light-bg: #f8f9fa;
+            --dark-text: #333;
+            --border-color: #dee2e6;
+            --shadow: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-hover: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-text);
+            background-color: var(--light-bg);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .header h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header .subtitle {
+            text-align: center;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .lang-toggle {
+            position: absolute;
+            top: 1rem;
+            right: 2rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .lang-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .card h3 {
+            color: var(--secondary-color);
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            border-left: 4px solid;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border-color: var(--info-color);
+            color: #0c5460;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border-color: var(--success-color);
+            color: #155724;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            border-color: var(--warning-color);
+            color: #856404;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            border-color: var(--danger-color);
+            color: #721c24;
+        }
+
+        .code-block {
+            background: #f4f4f4;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0;
+            margin: 1rem 0;
+            position: relative;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .code-block code {
+            color: #333;
+            white-space: pre;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.3s;
+            opacity: 0.8;
+        }
+
+        .copy-btn:hover {
+            opacity: 1;
+            background: var(--secondary-color);
+        }
+
+        .copy-btn.copied {
+            background: var(--success-color);
+        }
+
+        .steps {
+            counter-reset: step-counter;
+            list-style: none;
+        }
+
+        .steps li {
+            counter-increment: step-counter;
+            margin-bottom: 1.5rem;
+            padding-left: 3rem;
+            position: relative;
+        }
+
+        .steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: var(--primary-color);
+            color: white;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .feature-item {
+            padding: 1rem;
+            background: var(--light-bg);
+            border-radius: 4px;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .feature-item strong {
+            color: var(--primary-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        table th,
+        table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        table tr:hover {
+            background-color: var(--light-bg);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: #666;
+            border-top: 1px solid var(--border-color);
+            margin-top: 2rem;
+        }
+
+        .footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .lang-toggle {
+                position: static;
+                display: block;
+                margin: 1rem auto 0;
+                width: fit-content;
+            }
+
+            .container {
+                margin: 1rem auto;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .steps li {
+                padding-left: 2.5rem;
+            }
+
+            .steps li::before {
+                width: 1.5rem;
+                height: 1.5rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Dagger</h1>
+        <div class="subtitle" id="subtitle">CI/CD 流水线自动化工具</div>
+        <button class="lang-toggle" onclick="toggleLanguage()" id="langBtn">English</button>
+    </div>
+
+    <!-- Chinese Content -->
+    <div class="container content-zh">
+        <div class="card">
+            <h2>欢迎使用 Dagger</h2>
+            <p>Dagger 是一个开源的可编程 CI/CD 引擎，由 Docker 联合创始人 Solomon Hykes 创建。它允许开发者使用代码（Go、Python、TypeScript）定义 CI/CD 流水线，并在任何地方以相同的方式运行。</p>
+
+            <div class="alert alert-success">
+                <strong>✨ 已部署完成！</strong> 您的 Dagger Engine 已经在 Lazycat 平台上成功部署并运行。
+            </div>
+
+            <div class="alert alert-info">
+                <strong>🚀 快速开始：</strong> 访问 <a href="https://github.com/lazycatapps/dagger/blob/main/QUICKSTART.md" target="_blank">快速入门指南</a> 了解如何在 5 分钟内开始使用 Dagger。
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>核心优势</h2>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <strong>🔄 一次编写，到处运行</strong><br>
+                    在本地和任何 CI 系统上运行相同的流水线
+                </div>
+                <div class="feature-item">
+                    <strong>🐋 基于容器</strong><br>
+                    确保环境一致性，避免"在我机器上能跑"的问题
+                </div>
+                <div class="feature-item">
+                    <strong>🚀 内置缓存</strong><br>
+                    智能缓存机制，显著加速构建过程
+                </div>
+                <div class="feature-item">
+                    <strong>🔌 无缝集成</strong><br>
+                    与 GitHub Actions、GitLab CI 等 CI/CD 系统无缝集成
+                </div>
+                <div class="feature-item">
+                    <strong>💻 多语言支持</strong><br>
+                    支持 Go、Python、TypeScript 编写流水线
+                </div>
+                <div class="feature-item">
+                    <strong>🔒 本地测试</strong><br>
+                    在本地测试和调试流水线，无需等待远程 CI
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>快速开始</h2>
+            <ol class="steps">
+                <li>
+                    <strong>安装 Dagger CLI</strong>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                        <pre><code># macOS
+brew install dagger/tap/dagger
+
+# 或使用安装脚本
+curl -L https://dl.dagger.io/dagger/install.sh | sh
+sudo mv bin/dagger /usr/local/bin/
+
+# Linux
+curl -fsSL https://dl.dagger.io/dagger/install.sh | BIN_DIR=$HOME/.local/bin sh
+
+# 验证安装
+dagger version</code></pre>
+                    </div>
+                </li>
+                <li>
+                    <strong>连接到 Dagger Engine</strong>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                        <pre><code># 设置环境变量连接到远程 Engine
+export _EXPERIMENTAL_DAGGER_RUNNER_HOST=tcp://&lt;your-app-domain&gt;:6060
+
+# 建议添加到 shell 配置文件
+echo 'export _EXPERIMENTAL_DAGGER_RUNNER_HOST=tcp://&lt;your-app-domain&gt;:6060' >> ~/.zshrc
+
+# 验证连接
+dagger version</code></pre>
+                    </div>
+                </li>
+                <li>
+                    <strong>初始化项目</strong>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                        <pre><code># 创建项目目录
+mkdir my-dagger-project
+cd my-dagger-project
+
+# 初始化 Dagger 模块（选择你熟悉的语言）
+dagger init --name=hello --sdk=go          # Go
+# dagger init --name=hello --sdk=python    # Python
+# dagger init --name=hello --sdk=typescript # TypeScript</code></pre>
+                    </div>
+                </li>
+                <li>
+                    <strong>运行流水线</strong>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                        <pre><code># 查看可用函数
+dagger functions
+
+# 运行示例函数
+dagger call container-echo --string-arg="Hello from Dagger" stdout</code></pre>
+                    </div>
+                </li>
+            </ol>
+        </div>
+
+        <div class="card">
+            <h2>配置说明</h2>
+
+            <h3>Engine 配置文件</h3>
+            <p>Dagger Engine 的配置文件位于：</p>
+            <ul>
+                <li><strong>容器内路径：</strong> <code>/etc/dagger/engine.json</code></li>
+                <li><strong>宿主机路径：</strong> <code>/data/appvar/cloud.lazycat.app.liu.dagger/config/engine.json</code></li>
+            </ul>
+
+            <div class="alert alert-warning">
+                <strong>⚠️ 注意：</strong> 修改配置文件后需要重启应用才能生效。
+            </div>
+
+            <h3>主要配置项</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>配置项</th>
+                        <th>说明</th>
+                        <th>示例值</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>logLevel</code></td>
+                        <td>日志级别</td>
+                        <td>"info", "debug", "trace"</td>
+                    </tr>
+                    <tr>
+                        <td><code>security.insecureRootCapabilities</code></td>
+                        <td>是否允许 root 权限</td>
+                        <td>true / false</td>
+                    </tr>
+                    <tr>
+                        <td><code>gc.enabled</code></td>
+                        <td>启用垃圾回收</td>
+                        <td>true / false</td>
+                    </tr>
+                    <tr>
+                        <td><code>gc.maxUsedSpace</code></td>
+                        <td>最大使用空间</td>
+                        <td>"100GB"</td>
+                    </tr>
+                    <tr>
+                        <td><code>gc.reservedSpace</code></td>
+                        <td>预留空间</td>
+                        <td>"10GB"</td>
+                    </tr>
+                    <tr>
+                        <td><code>gc.minFreeSpace</code></td>
+                        <td>最小空闲空间</td>
+                        <td>"10%"</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>配置示例</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <pre><code>{
+  "logLevel": "info",
+  "security": {
+    "insecureRootCapabilities": true
+  },
+  "gc": {
+    "enabled": true,
+    "maxUsedSpace": "100GB",
+    "reservedSpace": "10GB",
+    "minFreeSpace": "10%"
+  },
+  "registries": {
+    "docker.io": {
+      "mirrors": []
+    }
+  }
+}</code></pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>常用命令</h2>
+
+            <h3>查看和管理函数</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <pre><code># 查看所有可用函数
+dagger functions
+
+# 查看函数帮助
+dagger call &lt;function-name&gt; --help
+
+# 查看函数返回对象的可用方法
+dagger call &lt;function-name&gt; &lt;args&gt; --help</code></pre>
+            </div>
+
+            <h3>执行流水线</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <pre><code># 运行函数
+dagger call &lt;function-name&gt; --arg-name="value"
+
+# 链式调用
+dagger call build-go-app --source=./myapp \
+    file --path=/src/app \
+    export --path=./output
+
+# 开启详细日志
+dagger call &lt;function&gt; --debug</code></pre>
+            </div>
+
+            <h3>实用示例</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <pre><code># 在容器中运行命令
+dagger call container-echo --string-arg="Hello" stdout
+
+# 构建 Go 应用
+dagger call build-go-app --source=./myapp
+
+# 运行测试
+dagger call test-go-project --source=./myapp</code></pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>常见问题</h2>
+
+            <h3>如何验证 Engine 是否正常运行？</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <pre><code>dagger version</code></pre>
+            </div>
+            <p>如果能看到 Engine 的版本信息，说明连接成功。</p>
+
+            <h3>为什么初始化很慢？</h3>
+            <p>第一次运行时需要下载必要的容器镜像，这是正常的。后续运行会利用缓存，速度会显著提升。</p>
+
+            <h3>如何查看详细日志？</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                <pre><code>dagger call &lt;function&gt; --debug</code></pre>
+            </div>
+
+            <h3>如何清理缓存？</h3>
+            <p>缓存存储在 <code>/lzcapp/var/dagger</code> 目录，您可以通过平台管理界面清理应用数据。</p>
+
+            <h3>支持哪些编程语言？</h3>
+            <p>Dagger 支持使用 Go、Python 和 TypeScript 编写流水线代码。</p>
+
+            <h3>可以在 CI/CD 系统中使用吗？</h3>
+            <p>是的！Dagger 设计的核心理念就是"一次编写，到处运行"。您可以在 GitHub Actions、GitLab CI、Jenkins 等任何 CI/CD 系统中使用相同的流水线代码。</p>
+        </div>
+
+        <div class="card">
+            <h2>相关资源</h2>
+            <ul>
+                <li><a href="https://github.com/lazycatapps/dagger/blob/main/QUICKSTART.md" target="_blank">快速入门指南 (5分钟)</a></li>
+                <li><a href="https://github.com/lazycatapps/dagger/blob/main/GUIDE.md" target="_blank">完整使用指南</a></li>
+                <li><a href="https://docs.dagger.io/" target="_blank">Dagger 官方文档</a></li>
+                <li><a href="https://github.com/dagger/dagger" target="_blank">Dagger GitHub 仓库</a></li>
+                <li><a href="https://docs.dagger.io/reference/configuration/engine/" target="_blank">Engine 配置参考</a></li>
+                <li><a href="https://lazycat.cloud" target="_blank">Lazycat 平台</a></li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>注意事项</h2>
+            <div class="alert alert-warning">
+                <strong>⚠️ 安全提示：</strong>
+                <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                    <li>Dagger Engine 运行在特权模式，具有较高的系统权限</li>
+                    <li>建议仅在可信环境中使用</li>
+                    <li>不建议将 Engine 端口暴露到公网</li>
+                    <li>定期更新到最新版本以获取安全补丁</li>
+                </ul>
+            </div>
+            <div class="alert alert-info">
+                <strong>📱 平台限制：</strong> 该应用需要在支持特权容器的平台上运行，不支持移动平台（iOS、Android、tvOS）。
+            </div>
+        </div>
+    </div>
+
+    <!-- English Content -->
+    <div class="container content-en hidden">
+        <div class="card">
+            <h2>Welcome to Dagger</h2>
+            <p>Dagger is an open-source programmable CI/CD engine created by Docker co-founder Solomon Hykes. It allows developers to define CI/CD pipelines as code (Go, Python, TypeScript) and run them the same way anywhere.</p>
+
+            <div class="alert alert-success">
+                <strong>✨ Deployment Complete!</strong> Your Dagger Engine has been successfully deployed and is running on the Lazycat platform.
+            </div>
+
+            <div class="alert alert-info">
+                <strong>🚀 Quick Start:</strong> Visit the <a href="https://github.com/lazycatapps/dagger/blob/main/QUICKSTART.md" target="_blank">Quick Start Guide</a> to learn how to get started with Dagger in 5 minutes.
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Core Advantages</h2>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <strong>🔄 Write Once, Run Anywhere</strong><br>
+                    Same pipeline works on local machine and any CI system
+                </div>
+                <div class="feature-item">
+                    <strong>🐋 Container-Based</strong><br>
+                    Ensures environment consistency, eliminates "works on my machine"
+                </div>
+                <div class="feature-item">
+                    <strong>🚀 Built-in Caching</strong><br>
+                    Intelligent caching mechanism significantly accelerates builds
+                </div>
+                <div class="feature-item">
+                    <strong>🔌 Seamless Integration</strong><br>
+                    Integrates seamlessly with GitHub Actions, GitLab CI, and more
+                </div>
+                <div class="feature-item">
+                    <strong>💻 Multi-Language Support</strong><br>
+                    Write pipelines in Go, Python, or TypeScript
+                </div>
+                <div class="feature-item">
+                    <strong>🔒 Local Testing</strong><br>
+                    Test and debug pipelines locally without waiting for remote CI
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Quick Start</h2>
+            <ol class="steps">
+                <li>
+                    <strong>Install Dagger CLI</strong>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code># macOS
+brew install dagger/tap/dagger
+
+# Or use installation script
+curl -L https://dl.dagger.io/dagger/install.sh | sh
+sudo mv bin/dagger /usr/local/bin/
+
+# Linux
+curl -fsSL https://dl.dagger.io/dagger/install.sh | BIN_DIR=$HOME/.local/bin sh
+
+# Verify installation
+dagger version</code></pre>
+                    </div>
+                </li>
+                <li>
+                    <strong>Connect to Dagger Engine</strong>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code># Set environment variable to connect to remote Engine
+export _EXPERIMENTAL_DAGGER_RUNNER_HOST=tcp://&lt;your-app-domain&gt;:6060
+
+# Recommended: Add to shell configuration file
+echo 'export _EXPERIMENTAL_DAGGER_RUNNER_HOST=tcp://&lt;your-app-domain&gt;:6060' >> ~/.zshrc
+
+# Verify connection
+dagger version</code></pre>
+                    </div>
+                </li>
+                <li>
+                    <strong>Initialize Project</strong>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code># Create project directory
+mkdir my-dagger-project
+cd my-dagger-project
+
+# Initialize Dagger module (choose your preferred language)
+dagger init --name=hello --sdk=go          # Go
+# dagger init --name=hello --sdk=python    # Python
+# dagger init --name=hello --sdk=typescript # TypeScript</code></pre>
+                    </div>
+                </li>
+                <li>
+                    <strong>Run Pipeline</strong>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        <pre><code># List available functions
+dagger functions
+
+# Run example function
+dagger call container-echo --string-arg="Hello from Dagger" stdout</code></pre>
+                    </div>
+                </li>
+            </ol>
+        </div>
+
+        <div class="card">
+            <h2>Configuration</h2>
+
+            <h3>Engine Configuration File</h3>
+            <p>The Dagger Engine configuration file is located at:</p>
+            <ul>
+                <li><strong>Container path:</strong> <code>/etc/dagger/engine.json</code></li>
+                <li><strong>Host path:</strong> <code>/data/appvar/cloud.lazycat.app.liu.dagger/config/engine.json</code></li>
+            </ul>
+
+            <div class="alert alert-warning">
+                <strong>⚠️ Note:</strong> After modifying the configuration file, you need to restart the application for changes to take effect.
+            </div>
+
+            <h3>Main Configuration Options</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Option</th>
+                        <th>Description</th>
+                        <th>Example Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>logLevel</code></td>
+                        <td>Log level</td>
+                        <td>"info", "debug", "trace"</td>
+                    </tr>
+                    <tr>
+                        <td><code>security.insecureRootCapabilities</code></td>
+                        <td>Allow root privileges</td>
+                        <td>true / false</td>
+                    </tr>
+                    <tr>
+                        <td><code>gc.enabled</code></td>
+                        <td>Enable garbage collection</td>
+                        <td>true / false</td>
+                    </tr>
+                    <tr>
+                        <td><code>gc.maxUsedSpace</code></td>
+                        <td>Maximum used space</td>
+                        <td>"100GB"</td>
+                    </tr>
+                    <tr>
+                        <td><code>gc.reservedSpace</code></td>
+                        <td>Reserved space</td>
+                        <td>"10GB"</td>
+                    </tr>
+                    <tr>
+                        <td><code>gc.minFreeSpace</code></td>
+                        <td>Minimum free space</td>
+                        <td>"10%"</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Configuration Example</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code>{
+  "logLevel": "info",
+  "security": {
+    "insecureRootCapabilities": true
+  },
+  "gc": {
+    "enabled": true,
+    "maxUsedSpace": "100GB",
+    "reservedSpace": "10GB",
+    "minFreeSpace": "10%"
+  },
+  "registries": {
+    "docker.io": {
+      "mirrors": []
+    }
+  }
+}</code></pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Common Commands</h2>
+
+            <h3>View and Manage Functions</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code># List all available functions
+dagger functions
+
+# Get help for a function
+dagger call &lt;function-name&gt; --help
+
+# List available methods on function return object
+dagger call &lt;function-name&gt; &lt;args&gt; --help</code></pre>
+            </div>
+
+            <h3>Execute Pipeline</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code># Run function
+dagger call &lt;function-name&gt; --arg-name="value"
+
+# Chain calls
+dagger call build-go-app --source=./myapp \
+    file --path=/src/app \
+    export --path=./output
+
+# Enable verbose logging
+dagger call &lt;function&gt; --debug</code></pre>
+            </div>
+
+            <h3>Practical Examples</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code># Run command in container
+dagger call container-echo --string-arg="Hello" stdout
+
+# Build Go application
+dagger call build-go-app --source=./myapp
+
+# Run tests
+dagger call test-go-project --source=./myapp</code></pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Frequently Asked Questions</h2>
+
+            <h3>How to verify Engine is running properly?</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code>dagger version</code></pre>
+            </div>
+            <p>If you see the Engine version information, the connection is successful.</p>
+
+            <h3>Why is initialization slow?</h3>
+            <p>The first run needs to download necessary container images, which is normal. Subsequent runs will utilize caching and be much faster.</p>
+
+            <h3>How to view detailed logs?</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code>dagger call &lt;function&gt; --debug</code></pre>
+            </div>
+
+            <h3>How to clear cache?</h3>
+            <p>Cache is stored in the <code>/lzcapp/var/dagger</code> directory. You can clear application data through the platform management interface.</p>
+
+            <h3>What programming languages are supported?</h3>
+            <p>Dagger supports writing pipeline code in Go, Python, and TypeScript.</p>
+
+            <h3>Can I use it in CI/CD systems?</h3>
+            <p>Yes! Dagger's core philosophy is "write once, run anywhere". You can use the same pipeline code in GitHub Actions, GitLab CI, Jenkins, and any other CI/CD system.</p>
+        </div>
+
+        <div class="card">
+            <h2>Resources</h2>
+            <ul>
+                <li><a href="https://github.com/lazycatapps/dagger/blob/main/QUICKSTART.md" target="_blank">Quick Start Guide (5 minutes)</a></li>
+                <li><a href="https://github.com/lazycatapps/dagger/blob/main/GUIDE.md" target="_blank">Complete Usage Guide</a></li>
+                <li><a href="https://docs.dagger.io/" target="_blank">Dagger Official Documentation</a></li>
+                <li><a href="https://github.com/dagger/dagger" target="_blank">Dagger GitHub Repository</a></li>
+                <li><a href="https://docs.dagger.io/reference/configuration/engine/" target="_blank">Engine Configuration Reference</a></li>
+                <li><a href="https://lazycat.cloud" target="_blank">Lazycat Platform</a></li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Important Notes</h2>
+            <div class="alert alert-warning">
+                <strong>⚠️ Security Notice:</strong>
+                <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                    <li>Dagger Engine runs in privileged mode with elevated system privileges</li>
+                    <li>Recommended for use in trusted environments only</li>
+                    <li>Not recommended to expose Engine port to the public internet</li>
+                    <li>Regularly update to the latest version for security patches</li>
+                </ul>
+            </div>
+            <div class="alert alert-info">
+                <strong>📱 Platform Limitations:</strong> This application requires a platform that supports privileged containers and is not supported on mobile platforms (iOS, Android, tvOS).
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p id="footerText">由 <a href="https://lazycat.cloud" target="_blank">Lazycat 微服</a> 提供托管服务</p>
+        <p style="margin-top: 0.5rem;">
+            <a href="https://dagger.io/" target="_blank">Dagger 官网</a> |
+            <a href="https://github.com/dagger/dagger" target="_blank">GitHub</a> |
+            <a href="https://docs.dagger.io/" target="_blank">文档</a>
+        </p>
+    </div>
+
+    <script>
+        var currentLang = 'zh';
+
+        window.toggleLanguage = function() {
+            const zhContent = document.querySelector('.content-zh');
+            const enContent = document.querySelector('.content-en');
+            const langBtn = document.getElementById('langBtn');
+            const subtitle = document.getElementById('subtitle');
+            const footerText = document.getElementById('footerText');
+
+            if (currentLang === 'zh') {
+                zhContent.classList.add('hidden');
+                enContent.classList.remove('hidden');
+                langBtn.textContent = '中文';
+                subtitle.textContent = 'CI/CD Pipeline Automation Tool';
+                footerText.innerHTML = 'Hosted by <a href="https://lazycat.cloud" target="_blank">Lazycat Platform</a>';
+                currentLang = 'en';
+                document.documentElement.lang = 'en';
+            } else {
+                enContent.classList.add('hidden');
+                zhContent.classList.remove('hidden');
+                langBtn.textContent = 'English';
+                subtitle.textContent = 'CI/CD 流水线自动化工具';
+                footerText.innerHTML = '由 <a href="https://lazycat.cloud" target="_blank">Lazycat 微服</a> 提供托管服务';
+                currentLang = 'zh';
+                document.documentElement.lang = 'zh-CN';
+            }
+        }
+
+        window.copyCode = function(button) {
+            const codeBlock = button.parentElement;
+            const code = codeBlock.querySelector('code').textContent;
+
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = button.textContent;
+                button.textContent = currentLang === 'zh' ? '已复制!' : 'Copied!';
+                button.classList.add('copied');
+
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                alert(currentLang === 'zh' ? '复制失败，请手动复制' : 'Failed to copy, please copy manually');
+            });
+        }
+
+        // Get current domain dynamically
+        window.addEventListener('DOMContentLoaded', function() {
+            const currentDomain = window.location.hostname;
+            // Replace all placeholders with actual domain
+            const allCodeBlocks = document.querySelectorAll('.code-block code');
+            allCodeBlocks.forEach(block => {
+                block.innerHTML = block.innerHTML.replace(/&lt;your-app-domain&gt;/g, currentDomain);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "logLevel": "info",
+  "security": {
+    "insecureRootCapabilities": true
+  },
+  "gc": {
+    "enabled": true,
+    "maxUsedSpace": "100GB",
+    "reservedSpace": "10GB",
+    "minFreeSpace": "10%",
+    "sweepSize": "50%",
+    "policies": [
+      {
+        "keepDuration": "6h",
+        "maxUsedSpace": "100GB",
+        "reservedSpace": "10GB",
+        "minFreeSpace": "10%"
+      },
+      {
+        "all": true,
+        "maxUsedSpace": "50GB",
+        "reservedSpace": "10GB",
+        "minFreeSpace": "10%"
+      }
+    ]
+  },
+  "registries": {
+    "docker.io": {
+      "mirrors": []
+    }
+  }
+}

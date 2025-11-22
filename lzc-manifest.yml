@@ -1,0 +1,186 @@
+# app 的唯一 id,上架到商店需要保证不要冲突,尽量使用开发者自己的域名作为后缀.
+package: cloud.lazycat.app.liu.dagger
+# app 的版本
+version: 0.19.6
+
+name: Dagger
+keyword: dagger, CI/CD, pipeline, automation, devops, docker
+description: Dagger - CI/CD 流水线自动化工具
+
+# 软件名称,会显示在启动器之类的地方
+locales:
+  zh:
+    name: Dagger
+    description: |
+      ## Dagger - CI/CD 流水线自动化工具
+
+      **官方网站：** https://dagger.io/
+      **仓库地址：** https://github.com/lazycatapps/dagger.git
+      **快速入门：** https://github.com/lazycatapps/dagger/blob/main/QUICKSTART.md
+
+      Dagger 是一个开源的可编程 CI/CD 引擎，由 Docker 联合创始人 Solomon Hykes 创建。它允许开发者使用代码定义 CI/CD 流水线，并在任何地方以相同的方式运行。
+
+      本应用提供了 Dagger Engine 服务，支持通过 GraphQL API 构建、测试和部署应用程序的自动化流水线。
+
+      ## 主要功能
+
+      - 🚀 可编程的 CI/CD 流水线，支持多种编程语言（Go、Python、Node.js）
+      - 🔄 一次编写，到处运行 - 在本地和任何 CI 系统上运行相同的流水线
+      - 🐋 基于 Docker 容器，确保环境一致性
+      - 🌐 通过 GraphQL API 提供统一的接口
+      - 🔌 支持与 GitHub Actions、GitLab CI、Travis CI 等 CI/CD 系统集成
+      - 📦 内置缓存机制，加速构建过程
+      - 🛠️ 支持复杂的多步骤工作流编排
+      - 🔒 在本地测试和调试流水线，避免等待远程 CI 执行
+
+      ## 使用方法
+
+      1. 启动应用后，Dagger Engine 将在端口 6060 上运行
+      2. 在本地安装 Dagger CLI 工具：https://docs.dagger.io/install
+      3. 配置 Dagger CLI 连接到 Engine：设置环境变量 `_EXPERIMENTAL_DAGGER_RUNNER_HOST=tcp://<应用域名>:6060`
+      4. 编写 Dagger 流水线代码（支持 Go、Python、Node.js）
+      5. 使用 `dagger run` 命令执行流水线
+      6. 查看执行日志和结果
+
+      ## 配置说明
+
+      - Dagger Engine 配置文件位于 `/lzcapp/var/engine.json`，可根据需要自定义
+      - 缓存数据存储在 `/lzcapp/var/dagger` 目录
+      - 支持通过 GraphQL API 直接与 Engine 交互
+
+      ## 注意事项
+
+      - ⚠️ 该应用需要在支持特权容器的平台上运行
+      - 📱 不支持移动平台（iOS、Android、tvOS）
+      - 🔐 建议仅在可信环境中使用，因为 Engine 具有较高的系统权限
+
+  en:
+    name: Dagger
+    description: |
+      ## Dagger - CI/CD Pipeline Automation Tool
+
+      **Official Website:** https://dagger.io/
+      **Repository:** https://github.com/lazycatapps/dagger.git
+      **Quick Start:** https://github.com/lazycatapps/dagger/blob/main/QUICKSTART.md
+
+      Dagger is an open-source programmable CI/CD engine created by Docker co-founder Solomon Hykes. It allows developers to define CI/CD pipelines as code and run them the same way anywhere.
+
+      This application provides the Dagger Engine service, supporting automated pipelines for building, testing, and deploying applications through GraphQL API.
+
+      ## Main Features
+
+      - 🚀 Programmable CI/CD pipelines with multi-language support (Go, Python, Node.js)
+      - 🔄 Write once, run anywhere - same pipeline works on local machine and any CI system
+      - 🐋 Docker container-based for environment consistency
+      - 🌐 Unified interface through GraphQL API
+      - 🔌 Integration with GitHub Actions, GitLab CI, Travis CI, and other CI/CD systems
+      - 📦 Built-in caching mechanism for faster builds
+      - 🛠️ Support for complex multi-step workflow orchestration
+      - 🔒 Test and debug pipelines locally, avoiding wait for remote CI execution
+
+      ## Usage Instructions
+
+      1. After starting the application, Dagger Engine will run on port 6060
+      2. Install Dagger CLI locally: https://docs.dagger.io/install
+      3. Configure Dagger CLI to connect to the Engine: set environment variable `_EXPERIMENTAL_DAGGER_RUNNER_HOST=tcp://<your-app-domain>:6060`
+      4. Write Dagger pipeline code (supports Go, Python, Node.js)
+      5. Use `dagger run` command to execute pipelines
+      6. View execution logs and results
+
+      ## Configuration
+
+      - Dagger Engine configuration file located at `/lzcapp/var/engine.json`, can be customized as needed
+      - Cache data stored in `/lzcapp/var/dagger` directory
+      - Support direct interaction with Engine through GraphQL API
+
+      ## Notes
+
+      - ⚠️ This application requires a platform that supports privileged containers
+      - 📱 Not supported on mobile platforms (iOS, Android, tvOS)
+      - 🔐 Recommended for use in trusted environments only, as the Engine has elevated system privileges
+
+# 软件本身的 license
+license: https://github.com/dagger/dagger?tab=Apache-2.0-1-ov-file#readme
+
+# 软件的主页,会在商店等地方体现
+homepage: https://github.com/dagger/dagger
+
+# lpk 的作者,会在商店等地方体现
+author: liu
+
+# application 作为一个特殊的 container 运行，对应的 service 名称为固定的`app`， 其他 service 可以通过此名称与 app 进行通讯
+application:
+  #是否存在后台任务， 若存在则系统不会对此 app 进行主动休眠等操作
+  background_task: false
+
+  # 期望的 app 域名，如果系统中已经有对应域名则会提示用户选择其他域名。 最终 app 分配到的 app 域名以/lzcapp/run/app.subdomain 为准
+  subdomain: dagger
+
+  depends_on:
+    - dagger-engine
+
+  routes:
+    - /=file:///lzcapp/pkg/content/  # 静态文件服务
+
+  ingress:
+    - protocol: tcp
+      port: 6060
+      service: dagger-engine
+
+  # 是否启用多实例
+  multi_instance: false
+
+  # 不支持的平台
+  unsupported_platforms:
+    - ios
+    - android
+    - tvos
+
+services:
+  dagger-engine:
+    # lzc-cli appstore copy-image registry.dagger.io/engine:v0.19.6
+    image: registry.lazycat.cloud/liu/engine:31ea1bbc13545888
+    privileged: true
+    command: >
+      --addr tcp://0.0.0.0:6060
+    environment:
+      - DAGGER_CACHE_DIR=/var/lib/dagger
+    binds:
+      - /lzcapp/var/dagger:/var/lib/dagger
+      - /lzcapp/var/config:/etc/dagger/
+    health_check:
+      test:
+        - CMD
+        - dagger
+        - version
+      start_period: 10s
+    depends_on:
+      - init-config
+
+  init-config:
+    # lzc-cli appstore copy-image alpine:latest
+    image: registry.lazycat.cloud/liu/library/alpine:fa375aa75442b364
+    setup_script: |
+      CONFIG_DIR="/config"
+      DEFAULT_DIR="/lzcapp/pkg/content/config"
+      if [ ! -f /config/engine.json ]; then
+        echo "No existing Master config found, copying default config."
+        mkdir -p /config
+        cp -f "${DEFAULT_DIR}/engine.json" "${CONFIG_DIR}/engine.json"
+      else
+        echo "Existing config found, skipping copy."
+        cat /config/engine.json
+      fi
+
+      # Create a marker file to indicate initialization is complete
+      touch /tmp/init-complete
+
+      sleep infinity
+    binds:
+      - /lzcapp/var/config:/config
+    health_check:
+      test:
+        - CMD
+        - test
+        - -f
+        - /tmp/init-complete
